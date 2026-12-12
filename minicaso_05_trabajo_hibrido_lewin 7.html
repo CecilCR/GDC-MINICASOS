@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minicaso: El estudio contable que pasa al trabajo híbrido</title>
+<style>
+  :root{
+    --azul:#1E3A5F; --azul-claro:#E8EEF6; --borde:#D5DCE6; --texto:#1F2933; --fondo:#F5F7FA;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.55}
+  header{background:var(--azul);color:#fff;padding:20px 16px}
+  header .in{max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:1.35rem;font-weight:600}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:20px}
+  .barra{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:.95rem}
+  .progreso{height:6px;background:var(--azul-claro);border-radius:3px;overflow:hidden;margin-bottom:16px}
+  .progreso div{height:100%;background:var(--azul);width:0;transition:width .25s}
+  h2{font-size:1.15rem;margin:0 0 16px;font-weight:600}
+  h3{font-size:1rem;margin:0 0 10px;color:var(--azul)}
+  [tabindex="-1"]:focus{outline:none}
+  .tag{display:inline-block;font-size:.8rem;font-weight:600;background:var(--azul-claro);color:var(--azul);border-radius:6px;padding:2px 8px;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{background:var(--azul-claro);color:var(--azul);border-radius:999px;padding:4px 12px;font-size:.88rem}
+  .caso p{margin:0 0 10px}
+  ul.obj{margin:0 0 14px;padding-left:20px}
+  ul.obj li{margin-bottom:4px}
+  details.releer{margin-bottom:16px;border:1px solid var(--borde);border-radius:10px;padding:10px 14px;background:#FAFBFD}
+  details.releer summary{cursor:pointer;font-weight:600;color:var(--azul)}
+  details.releer .caso{margin-top:10px}
+  .op{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--borde);
+      border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--azul);background:var(--azul-claro)}
+  .op.sel,.op.elegida{border-color:var(--azul);background:var(--azul-claro);box-shadow:inset 0 0 0 1px var(--azul)}
+  .op:disabled{cursor:default}
+  button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #6A9BD8;outline-offset:2px}
+  #feedback{scroll-margin-top:12px}
+  .fb{margin-top:10px;padding:12px 14px;border-radius:10px;font-size:.95rem;background:#F7F9FC;border-left:3px solid #C9D3E0}
+  .fb.propia{background:var(--azul-claro);border-left-color:var(--azul)}
+  .fb b{display:block;margin-bottom:2px;color:var(--azul)}
+  .fb i{display:block;margin-bottom:4px;font-style:italic;opacity:.85}
+  .fb p{margin:4px 0}
+  .pt{color:var(--azul);letter-spacing:2px;margin-right:6px;font-size:.8rem}
+  .pt .v{color:#C9D3E0}
+  .otros{margin-top:16px;font-size:.9rem;font-weight:600;color:var(--azul)}
+  .acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 20px;background:var(--azul);color:#fff;cursor:pointer}
+  .btn:disabled{background:#A9B6C6;cursor:not-allowed}
+  .btn.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+  textarea,input[type=text]{width:100%;font:inherit;border:1px solid var(--borde);border-radius:10px;padding:12px}
+  textarea{min-height:150px;resize:vertical}
+  label.nom{display:block;font-size:.9rem;font-weight:600;margin:14px 0 6px}
+  .crit{background:var(--azul-claro);border-radius:10px;padding:12px 16px;margin-top:14px}
+  .crit ul{margin:6px 0 0;padding-left:20px}
+  .crit ul.sl{list-style:none;padding:0}
+  .crit li{margin-bottom:8px}
+  .rev{border-top:1px solid var(--borde);padding-top:14px;margin-top:14px}
+  .rev .etq{font-size:.85rem;font-weight:600;color:var(--azul)}
+  .rev p{margin:4px 0}
+  .cierre{background:var(--azul-claro);border-radius:10px;padding:12px 16px;margin-top:16px}
+  .oculto{display:none}
+  @media (max-width:640px){ .acciones{flex-direction:column-reverse} .btn{width:100%} }
+  @media (prefers-reduced-motion:reduce){ .progreso div{transition:none} }
+.fin-icono{display:flex;justify-content:center;align-items:center;margin:0 0 12px}.fin-icono svg{display:block;max-width:100%;height:auto}#resultado>h2{text-align:center}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="titulo"></h1><p id="curso"></p></div></header>
+<main>
+  <section id="inicio" class="card">
+    <p id="tema" class="tag"></p>
+    <h2>Antes de empezar</h2>
+    <p id="instr"></p>
+    <h3>Al terminar podrás</h3>
+    <ul class="obj" id="objetivos"></ul>
+    <p id="meta"></p>
+    <label class="nom" for="nombre">Tu nombre (opcional; aparecerá en el archivo que descargues)</label>
+    <input type="text" id="nombre" autocomplete="name">
+    <div class="acciones"><button class="btn" id="btnEmpezar">Leer el caso</button></div>
+  </section>
+
+  <section id="caso" class="card oculto">
+    <h2>El caso</h2>
+    <div class="caso" id="casoTexto"></div>
+    <div class="acciones"><button class="btn" id="btnDecidir">Pasar a las decisiones</button></div>
+  </section>
+
+  <section id="decision" class="card oculto">
+    <div class="barra"><span id="contador"></span></div>
+    <div class="progreso" id="prog" role="progressbar" aria-label="Avance de la actividad" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barra"></div></div>
+    <details class="releer"><summary>Releer el caso</summary><div class="caso" id="releer"></div></details>
+    <span class="tag" id="concepto"></span>
+    <h2 id="enunciado"></h2>
+    <div id="opciones" role="group" aria-label="Alternativas"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <div class="acciones"><button class="btn" id="btnAccion" disabled>Explorar mi decisión</button></div>
+  </section>
+
+  <section id="reflexion" class="card oculto">
+    <span class="tag">Reflexión final</span>
+    <h2>Para cerrar el caso</h2>
+    <div id="preguntasRef"></div>
+    <div id="criterios" aria-live="polite"></div>
+    <div class="acciones"><button class="btn" id="btnRef">Ver ideas para contrastar</button></div>
+  </section>
+
+  <section id="resultado" class="card oculto">
+    <div class="fin-icono" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" focusable="false"><circle cx="28" cy="28" r="27" fill="#E6F4EC"/><path d="M16 28.5 L24 36 L40 20" fill="none" stroke="#1E7B4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <span class="tag">Actividad completada</span>
+    <h2>Has completado la actividad</h2>
+    <p id="mensaje"></p>
+    <div id="cierre"></div>
+    <details class="releer"><summary>Revisar mis decisiones y reflexiones</summary>
+      <div id="revision"></div><div id="respRef"></div>
+    </details>
+    <div class="acciones">
+      <button class="btn sec" id="btnDescargar">Descargar mis respuestas (.txt)</button>
+      <button class="btn sec" id="btnReintentar">Reiniciar actividad</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATOS = {
+  "titulo": "Minicaso: El estudio contable que pasa al trabajo híbrido",
+  "curso": "Gestión de las Relaciones en las Organizaciones",
+  "tema": "Modelo de Lewin: descongelar, cambiar, recongelar · Cambio radical · Límites del modelo",
+  "instrucciones": "Lee el caso y explora tres decisiones. Las alternativas se clasifican por su pertinencia en este contexto, no como correctas o incorrectas. Al final podrás reflexionar y descargar tus respuestas.",
+  "mezclar": true,
+  "personajes": [
+    {
+      "nombre": "Gustavo Quispe",
+      "rol": "socio principal"
+    },
+    {
+      "nombre": "Elena",
+      "rol": "jefa de operaciones, lidera el cambio"
+    },
+    {
+      "nombre": "Equipo",
+      "rol": "40 profesionales"
+    }
+  ],
+  "contexto": [
+    "Quispe & Asociados es un estudio contable integrado por 40 profesionales, organizados en equipos según sus carteras de clientes. Durante los últimos meses, algunos socios habían planteado la posibilidad de implementar un modelo de trabajo híbrido para reducir costos operativos, mejorar la flexibilidad laboral y modernizar los procesos. Una reciente interrupción del transporte urbano aceleró la decisión de abandonar el esquema exclusivamente presencial.",
+    "La decisión genera incertidumbre entre los trabajadores. Algunos interpretan la reducción de costos como una posible señal de futuros recortes de personal. Otros temen que la nueva modalidad afecte la distribución de responsabilidades, las oportunidades de desarrollo profesional o la evaluación de su desempeño. No se ha confirmado ninguna reducción de personal.",
+    "Durante años, los socios han supervisado el trabajo mediante visitas frecuentes a las oficinas y reuniones convocadas sin previo aviso. La presencia física se ha convertido en una señal informal de compromiso y disponibilidad. Por ello, el trabajo híbrido exige modificar no solamente procedimientos tecnológicos, sino también hábitos de liderazgo y supervisión.",
+    "Parte de la documentación sigue en papel o en servidores de la oficina y los cierres tributarios tienen plazos estrictos. Elena, jefa de operaciones, lidera el cambio. Utiliza el modelo de Lewin como orientación, consciente de que las etapas pueden superponerse y necesitar ajustes."
+  ],
+  "decisiones": [
+    {
+      "concepto": "Lewin · Descongelar",
+      "enunciado": "Los socios aprobaron el cambio hace dos días y circulan rumores sobre posibles recortes. ¿Cómo debería intervenir Elena durante la primera semana?",
+      "opciones": [
+        {
+          "texto": "Solicitar a Gustavo una reunión general para explicar las razones del cambio y responder las preocupaciones del personal.",
+          "nombre": "Comunicación directa de la dirección",
+          "aporte": "Demuestra compromiso de los socios y permite abordar los rumores.",
+          "consideracion": "Una reunión inicial necesita continuidad y respuestas verificables.",
+          "pert": 3
+        },
+        {
+          "texto": "Organizar conversaciones por equipos para identificar las inquietudes y preparar una respuesta conjunta con los socios.",
+          "nombre": "Escucha de los equipos",
+          "aporte": "Permite conocer preocupaciones concretas y distintas interpretaciones.",
+          "consideracion": "Escuchar sin responder oportunamente puede prolongar la incertidumbre.",
+          "pert": 2
+        },
+        {
+          "texto": "Distribuir un comunicado de los socios con los objetivos del cambio y habilitar un canal de consultas.",
+          "nombre": "Comunicación institucional",
+          "aporte": "Proporciona información uniforme y un canal formal para dudas.",
+          "consideracion": "La comunicación escrita puede ser insuficiente ante la desconfianza y no responde a las dudas de cada persona.",
+          "pert": 1
+        },
+        {
+          "texto": "Preparar a los jefes de equipo para comunicar los cambios y atender las inquietudes de sus colaboradores.",
+          "nombre": "Participación de los jefes",
+          "aporte": "Aprovecha la cercanía de los responsables con sus colaboradores.",
+          "consideracion": "Los mensajes necesitan respaldo visible de quienes deciden.",
+          "pert": 2
+        }
+      ],
+      "pregunta_reflexion": "¿Por qué comunicar las razones de un cambio no garantiza que las personas confíen en él?"
+    },
+    {
+      "concepto": "Lewin · Cambiar (movimiento)",
+      "enunciado": "Faltan tres semanas para un cierre tributario importante. Algunos equipos dependen de documentos físicos y tienen dificultades con herramientas digitales. ¿Qué estrategia debería adoptar Elena?",
+      "opciones": [
+        {
+          "texto": "Iniciar un piloto con dos equipos, ofrecer capacitación específica y evaluar los resultados antes de ampliar el modelo.",
+          "nombre": "Implementación piloto",
+          "aporte": "Permite experimentar y reducir riesgos durante el cierre tributario.",
+          "consideracion": "Puede retrasar la expansión y generar diferencias entre equipos.",
+          "pert": 3
+        },
+        {
+          "texto": "Implementar gradualmente los procesos digitalizados y mantener temporalmente presenciales las actividades que todavía lo requieran.",
+          "nombre": "Implementación por procesos",
+          "aporte": "Adapta el cambio a las condiciones reales de cada actividad.",
+          "consideracion": "Requiere coordinación para evitar confusiones y desigualdades.",
+          "pert": 2
+        },
+        {
+          "texto": "Establecer una fecha común de implementación, reforzar la capacitación y proporcionar asistencia tecnológica durante la transición.",
+          "nombre": "Implementación simultánea",
+          "aporte": "Establece una dirección común y acelera la adopción.",
+          "consideracion": "Aumenta los riesgos ante limitaciones técnicas y plazos exigentes.",
+          "pert": 1
+        },
+        {
+          "texto": "Postergar la implementación hasta después del cierre tributario y aprovechar ese periodo para preparar a los equipos.",
+          "nombre": "Implementación postergada",
+          "aporte": "Protege la continuidad operativa y permite preparar la transición.",
+          "consideracion": "Puede debilitar el impulso sin compromisos y plazos definidos.",
+          "pert": 2
+        }
+      ],
+      "pregunta_reflexion": "¿Cómo distinguirías una postergación prudente de una resistencia organizacional al cambio?"
+    },
+    {
+      "concepto": "Lewin · Recongelar",
+      "enunciado": "El modelo híbrido se implementó y se cumplieron los plazos, pero la supervisión tradicional no cambió. Un año después, dos socios convocan reuniones presenciales imprevistas y parte del personal vuelve a la oficina todos los días. Uno afirma: «Siempre hemos trabajado así y nuestros clientes esperan que estemos disponibles». ¿Cómo debería intervenir Elena?",
+      "opciones": [
+        {
+          "texto": "Negociar con los socios acuerdos sobre reuniones, disponibilidad y supervisión, estableciendo compromisos compartidos de cumplimiento.",
+          "nombre": "Acuerdos con los socios",
+          "aporte": "Compromete a quienes ejercen autoridad con las nuevas prácticas.",
+          "consideracion": "Los acuerdos requieren seguimiento para convertirse en hábitos.",
+          "pert": 3
+        },
+        {
+          "texto": "Evaluar el funcionamiento del modelo con socios y trabajadores para identificar dificultades y proponer ajustes.",
+          "nombre": "Evaluación participativa",
+          "aporte": "Permite reconocer dificultades y adaptar el modelo a la experiencia.",
+          "consideracion": "Identificar problemas no garantiza que los líderes cambien.",
+          "pert": 2
+        },
+        {
+          "texto": "Actualizar las normas del trabajo híbrido, precisar los procedimientos y comunicar las responsabilidades de cada equipo.",
+          "nombre": "Formalización de procedimientos",
+          "aporte": "Establece criterios comunes y reduce la ambigüedad.",
+          "consideracion": "Las normas pierden fuerza si los líderes las contradicen.",
+          "pert": 2
+        },
+        {
+          "texto": "Permitir que cada equipo acuerde con su socio responsable las condiciones de asistencia y supervisión.",
+          "nombre": "Autonomía de los equipos",
+          "aporte": "Adapta las prácticas a las necesidades de cada equipo.",
+          "consideracion": "Sin criterios comunes, puede favorecer el retorno presencial.",
+          "pert": 1
+        }
+      ],
+      "pregunta_reflexion": "¿Puede consolidarse un cambio si las normas se modifican, pero las prácticas de los líderes permanecen iguales?"
+    }
+  ],
+  "reflexion": {
+    "preguntas": [
+      "¿Cuál consideras que fue el principal obstáculo para implementar el trabajo híbrido en Quispe & Asociados: las limitaciones tecnológicas, la incertidumbre de los trabajadores o las prácticas de liderazgo de los socios? Justifica tu respuesta.",
+      "¿Qué limitaciones presenta el modelo de Lewin para explicar lo ocurrido en el estudio contable? ¿Qué acciones adicionales recomendarías para sostener el cambio?",
+      "Si un año después todavía existen resistencias y prácticas contradictorias, ¿podemos afirmar que la organización ha completado el recongelamiento? Fundamenta tu respuesta."
+    ],
+    "criterios": [
+      "El caso ofrece evidencia para sostener distintas respuestas si se justifican: limitaciones tecnológicas (documentos en papel, servidores), incertidumbre del personal (rumores de recortes, evaluación del desempeño) o prácticas de liderazgo (supervisión por presencia). Un año después persisten los hábitos de supervisión, lo que permite argumentar que el liderazgo y las relaciones de poder son el obstáculo más duradero.",
+      "El modelo de Lewin orienta, pero tiene límites: presenta etapas ordenadas cuando en el caso se superponen (se cambia mientras la incertidumbre continúa), supone un cambio con inicio y fin, y no explica por sí solo el poder de los socios ni los hábitos de supervisión. Acciones adicionales posibles: que los socios modelen las nuevas prácticas, ajustar indicadores de evaluación y revisar el modelo periódicamente.",
+      "Si un año después hay resistencias y prácticas contradictorias, es difícil afirmar que se completó el recongelamiento: las normas cambiaron, pero los hábitos de los líderes no. Consolidar exige coherencia entre lo que se dice y lo que se hace, seguimiento y disposición a ajustar."
+    ]
+  },
+  "cierre": "Has explorado la incertidumbre, las restricciones operativas y el papel del liderazgo. El modelo de Lewin ofrece una guía, no una receta: gestionar el cambio exige escuchar, decidir, revisar y ajustar.",
+  "objetivos": [
+    "Aplicar las etapas de Lewin (descongelar, cambiar, recongelar) a un caso concreto.",
+    "Equilibrar los plazos operativos con la preparación de las personas.",
+    "Reconocer los límites del modelo y el papel de la coherencia del liderazgo."
+  ],
+  "tiempo": "15 a 18 minutos",
+  "mensaje": "Has explorado distintas decisiones y sus alternativas. Lo importante es comprender el contexto, reconocer límites y reconsiderar perspectivas."
+};
+
+const $ = id => document.getElementById(id);
+const esc = t => { const d = document.createElement('div'); d.textContent = (t == null ? '' : String(t)); return d.innerHTML; };
+const mezclar = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const SECCIONES = ['inicio','caso','decision','reflexion','resultado'];
+const PERT = {3:'Muy pertinente', 2:'Parcialmente pertinente', 1:'Poco pertinente'};
+const puntos = n => '<span class="pt" aria-hidden="true">' + '●'.repeat(n) + '<span class="v">' + '●'.repeat(3-n) + '</span></span>' + PERT[n];
+const preg = (DATOS.reflexion && DATOS.reflexion.preguntas) || [];
+const crit = (DATOS.reflexion && DATOS.reflexion.criterios) || [];
+const KEY = 'minicaso05_borrador';
+const leer = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch(e){ return null; } };
+const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const foco = el => { el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); };
+
+let decs, idx, elegidas, comprobada, seleccion, respuestasRef, refInicial, criteriosVistos, borrador = leer();
+
+function guardar(){
+  try { sessionStorage.setItem(KEY, JSON.stringify({r: respuestasRef || (borrador && borrador.r) || [], n: $('nombre').value})); } catch(e){}
+}
+
+function ver(id){
+  SECCIONES.forEach(s => $(s).classList.toggle('oculto', s !== id));
+  window.scrollTo(0,0);
+  const h = $(id).querySelector('h2'); if (h) foco(h);
+}
+
+function pintarCaso(){
+  const pers = (DATOS.personajes || []).map(p =>
+    '<span class="chip"><b>' + esc(p.nombre) + '</b>' + (p.rol ? ' · ' + esc(p.rol) : '') + '</span>').join('');
+  return (pers ? '<div class="chips">' + pers + '</div>' : '') +
+    DATOS.contexto.map(p => '<p>' + esc(p) + '</p>').join('');
+}
+
+function iniciar(){
+  decs = DATOS.decisiones.map(d => Object.assign({}, d, {opciones: DATOS.mezclar === false ? d.opciones.slice() : mezclar(d.opciones)}));
+  elegidas = new Array(decs.length).fill(null);
+  respuestasRef = preg.map((_,i) => (borrador && borrador.r && borrador.r[i]) || '');
+  refInicial = null; criteriosVistos = false; idx = 0;
+  $('casoTexto').innerHTML = pintarCaso();
+  $('releer').innerHTML = pintarCaso();
+  ver('caso');
+}
+
+function empezarDecisiones(){ idx = 0; mostrarDecision(); ver('decision'); }
+
+function mostrarDecision(){
+  const d = decs[idx];
+  comprobada = false; seleccion = null;
+  document.querySelector('#decision details.releer').open = false;
+  $('contador').textContent = 'Decisión ' + (idx+1) + ' de ' + decs.length;
+  const pct = Math.round(idx / decs.length * 100);
+  $('barra').style.width = pct + '%'; $('prog').setAttribute('aria-valuenow', pct);
+  $('concepto').textContent = d.concepto || '';
+  $('concepto').classList.toggle('oculto', !d.concepto);
+  $('enunciado').textContent = d.enunciado;
+  $('feedback').innerHTML = '';
+  const cont = $('opciones'); cont.innerHTML = '';
+  d.opciones.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'op'; b.textContent = o.texto; b.setAttribute('aria-pressed','false');
+    b.onclick = () => { if (comprobada) return; seleccion = i;
+      [...cont.children].forEach((c,k) => { c.classList.toggle('sel', k === i); c.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      $('btnAccion').disabled = false; };
+    cont.appendChild(b);
+  });
+  $('btnAccion').textContent = 'Explorar mi decisión';
+  $('btnAccion').disabled = true;
+  window.scrollTo(0,0); foco($('enunciado'));
+}
+
+const detalle = (o, propia) => '<div class="fb' + (propia ? ' propia' : '') + '"><b>' + (propia ? 'Tu decisión: ' : '') + esc(o.nombre) + '</b>' +
+  '<i>' + puntos(o.pert) + '</i>' + (propia ? '' : '<p>' + esc(o.texto) + '</p>') +
+  '<p><b>Lo que aporta:</b> ' + esc(o.aporte) + '</p><p><b>Lo que conviene considerar:</b> ' + esc(o.consideracion) + '</p></div>';
+
+function accionDecision(){
+  const d = decs[idx];
+  if (!comprobada){
+    comprobada = true;
+    const o = d.opciones[seleccion];
+    elegidas[idx] = o;
+    [...$('opciones').children].forEach((c,i) => {
+      c.disabled = true; c.classList.remove('sel');
+      if (i === seleccion) c.classList.add('elegida');
+    });
+    $('feedback').innerHTML = detalle(o, true) +
+      '<p class="otros">Las otras alternativas</p>' + d.opciones.filter(x => x !== o).map(x => detalle(x, false)).join('') +
+      '<div class="crit"><b>Para reflexionar:</b> ' + esc(d.pregunta_reflexion) + '</div>';
+    $('btnAccion').textContent = idx < decs.length - 1 ? 'Siguiente decisión' : (preg.length ? 'Ir a la reflexión' : 'Ver resultado');
+    $('feedback').scrollIntoView({behavior: reducido() ? 'auto' : 'smooth', block: 'start'});
+  } else if (idx < decs.length - 1){
+    idx++; mostrarDecision();
+  } else if (preg.length){
+    mostrarReflexion();
+  } else { terminar(); }
+}
+
+function mostrarReflexion(){
+  ver('reflexion');
+  $('preguntasRef').innerHTML = preg.map((q,i) =>
+    '<label for="ref'+i+'" style="display:block;font-weight:600;margin:18px 0 8px">'+(i+1)+'. '+esc(q)+'</label>'+
+    '<textarea id="ref'+i+'" placeholder="Escribe tu reflexión (opcional)"></textarea>').join('');
+  preg.forEach((_,i) => { const t = $('ref'+i); t.value = respuestasRef[i] || ''; t.oninput = () => { respuestasRef[i] = t.value; guardar(); }; });
+  $('criterios').innerHTML = ''; criteriosVistos = false;
+  $('btnRef').textContent = 'Ver ideas para contrastar';
+}
+
+function accionReflexion(){
+  respuestasRef = preg.map((_,i) => $('ref'+i).value.trim());
+  guardar();
+  if (!criteriosVistos){
+    criteriosVistos = true;
+    refInicial = respuestasRef.slice();
+    $('criterios').innerHTML = '<div class="crit"><b>Ideas para contrastar con tu reflexión</b><ul class="sl">' +
+      crit.map((c,i) => '<li><b>Pregunta ' + (i+1) + '.</b> ' + esc(c) + '</li>').join('') + '</ul>' +
+      '<p>Puedes ajustar tu reflexión en los cuadros de arriba antes de finalizar; se guardarán ambas versiones.</p></div>';
+    $('btnRef').textContent = 'Finalizar actividad';
+    $('criterios').scrollIntoView({behavior: reducido() ? 'auto' : 'smooth', block: 'start'});
+  } else terminar();
+}
+
+function terminar(){
+  ver('resultado');
+  $('mensaje').textContent = DATOS.mensaje || '';
+  $('cierre').innerHTML = '<div class="cierre"><b>Tu aprendizaje</b><p>' + esc(DATOS.cierre) + '</p></div>';
+  $('revision').innerHTML = '<h3>Tus decisiones</h3>' + decs.map((d,i) =>
+    '<div class="rev"><span class="etq">Decisión ' + (i+1) + (d.concepto ? ' · ' + esc(d.concepto) : '') + '</span>' +
+    '<p>' + esc(d.enunciado) + '</p><p><b>' + esc(elegidas[i].nombre) + '</b>: ' + esc(elegidas[i].texto) + '</p>' +
+    '<p><i>' + puntos(elegidas[i].pert) + '</i></p></div>').join('');
+  const ini = refInicial || respuestasRef;
+  $('respRef').innerHTML = preg.length ? '<h3>Tus reflexiones</h3>' + preg.map((q,i) => {
+    const h = s => esc(s || '(Sin respuesta)').replace(/\n/g,'<br>');
+    return '<div class="rev"><b>' + esc(q) + '</b><p><span class="etq">Reflexión inicial</span><br>' + h(ini[i]) + '</p>' +
+      (respuestasRef[i] !== ini[i] ? '<p><span class="etq">Reflexión ajustada</span><br>' + h(respuestasRef[i]) + '</p>' : '') + '</div>';
+  }).join('') : '';
+}
+
+function descargar(){
+  const nom = $('nombre').value.trim();
+  const L = [DATOS.titulo, DATOS.curso || '', 'Fecha: ' + new Date().toLocaleString('es-PE'), 'Nombre: ' + (nom || '(no indicado)'), '', 'EL CASO', ...DATOS.contexto];
+  decs.forEach((d,i) => L.push('', 'DECISIÓN '+(i+1)+': '+d.enunciado,
+    'Mi elección: '+elegidas[i].texto, 'Pertinencia: '+PERT[elegidas[i].pert],
+    'Lo que aporta: '+elegidas[i].aporte, 'Lo que conviene considerar: '+elegidas[i].consideracion));
+  const ini = refInicial || respuestasRef;
+  preg.forEach((q,i) => {
+    L.push('', 'REFLEXIÓN '+(i+1)+': '+q, 'Reflexión inicial: '+(ini[i] || '(Sin respuesta)'));
+    if (respuestasRef[i] !== ini[i]) L.push('Reflexión ajustada: '+(respuestasRef[i] || '(Sin respuesta)'));
+  });
+  if (crit.length) L.push('', 'IDEAS PARA CONTRASTAR', ...crit.map((c,i) => (i+1)+'. '+c));
+  const url = URL.createObjectURL(new Blob([L.join('\n')], {type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a'); a.href=url; a.download='minicaso_05_reflexiones.txt';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+document.title = DATOS.titulo;
+$('titulo').textContent = DATOS.titulo;
+$('curso').textContent = DATOS.curso || '';
+$('tema').textContent = DATOS.tema || '';
+$('tema').classList.toggle('oculto', !DATOS.tema);
+$('instr').textContent = DATOS.instrucciones || '';
+$('objetivos').innerHTML = (DATOS.objetivos || []).map(o => '<li>' + esc(o) + '</li>').join('');
+$('meta').textContent = DATOS.decisiones.length + ' decisiones' + (preg.length ? ' + reflexión final' : '') + (DATOS.tiempo ? ' · unos ' + DATOS.tiempo : '');
+if (borrador && borrador.n) $('nombre').value = borrador.n;
+$('nombre').oninput = guardar;
+$('btnEmpezar').onclick = iniciar;
+$('btnDecidir').onclick = empezarDecisiones;
+$('btnAccion').onclick = accionDecision;
+$('btnRef').onclick = accionReflexion;
+$('btnDescargar').onclick = descargar;
+$('btnReintentar').onclick = () => { if(confirm('¿Reiniciar la actividad? Se perderán tus respuestas.')){ borrador = null; try { sessionStorage.removeItem(KEY); } catch(e){} iniciar(); } };
+</script>
+</body>
+</html>
