@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minicaso: Cuando el cambio llega de todos lados</title>
+<style>
+  :root{
+    --azul:#1E3A5F; --azul-claro:#E8EEF6; --borde:#D5DCE6; --texto:#1F2933; --fondo:#F5F7FA;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.55}
+  header{background:var(--azul);color:#fff;padding:20px 16px}
+  header .in{max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:1.35rem;font-weight:600}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:20px}
+  .barra{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:.95rem}
+  .progreso{height:6px;background:var(--azul-claro);border-radius:3px;overflow:hidden;margin-bottom:16px}
+  .progreso div{height:100%;background:var(--azul);width:0;transition:width .25s}
+  h2{font-size:1.15rem;margin:0 0 16px;font-weight:600}
+  h3{font-size:1rem;margin:0 0 10px;color:var(--azul)}
+  [tabindex="-1"]:focus{outline:none}
+  .tag{display:inline-block;font-size:.8rem;font-weight:600;background:var(--azul-claro);color:var(--azul);border-radius:6px;padding:2px 8px;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{background:var(--azul-claro);color:var(--azul);border-radius:999px;padding:4px 12px;font-size:.88rem}
+  .caso p{margin:0 0 10px}
+  ul.obj{margin:0 0 14px;padding-left:20px}
+  ul.obj li{margin-bottom:4px}
+  details.releer{margin-bottom:16px;border:1px solid var(--borde);border-radius:10px;padding:10px 14px;background:#FAFBFD}
+  details.releer summary{cursor:pointer;font-weight:600;color:var(--azul)}
+  details.releer .caso{margin-top:10px}
+  .op{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--borde);
+      border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--azul);background:var(--azul-claro)}
+  .op.sel,.op.elegida{border-color:var(--azul);background:var(--azul-claro);box-shadow:inset 0 0 0 1px var(--azul)}
+  .op:disabled{cursor:default}
+  button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #6A9BD8;outline-offset:2px}
+  #feedback{scroll-margin-top:12px}
+  .fb{margin-top:10px;padding:12px 14px;border-radius:10px;font-size:.95rem;background:#F7F9FC;border-left:3px solid #C9D3E0}
+  .fb.propia{background:var(--azul-claro);border-left-color:var(--azul)}
+  .fb b{display:block;margin-bottom:2px;color:var(--azul)}
+  .fb i{display:block;margin-bottom:4px;font-style:italic;opacity:.85}
+  .fb p{margin:4px 0}
+  .pt{color:var(--azul);letter-spacing:2px;margin-right:6px;font-size:.8rem}
+  .pt .v{color:#C9D3E0}
+  .otros{margin-top:16px;font-size:.9rem;font-weight:600;color:var(--azul)}
+  .acciones{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 20px;background:var(--azul);color:#fff;cursor:pointer}
+  .btn:disabled{background:#A9B6C6;cursor:not-allowed}
+  .btn.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+  textarea,input[type=text]{width:100%;font:inherit;border:1px solid var(--borde);border-radius:10px;padding:12px}
+  textarea{min-height:150px;resize:vertical}
+  label.nom{display:block;font-size:.9rem;font-weight:600;margin:14px 0 6px}
+  .crit{background:var(--azul-claro);border-radius:10px;padding:12px 16px;margin-top:14px}
+  .crit ul{margin:6px 0 0;padding-left:20px}
+  .crit ul.sl{list-style:none;padding:0}
+  .crit li{margin-bottom:8px}
+  .rev{border-top:1px solid var(--borde);padding-top:14px;margin-top:14px}
+  .rev .etq{font-size:.85rem;font-weight:600;color:var(--azul)}
+  .rev p{margin:4px 0}
+  .cierre{background:var(--azul-claro);border-radius:10px;padding:12px 16px;margin-top:16px}
+  .oculto{display:none}
+  @media (max-width:640px){ .acciones{flex-direction:column-reverse} .btn{width:100%} }
+  @media (prefers-reduced-motion:reduce){ .progreso div{transition:none} }
+.fin-icono{display:flex;justify-content:center;align-items:center;margin:0 0 12px}.fin-icono svg{display:block;max-width:100%;height:auto}#resultado>h2{text-align:center}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="titulo"></h1><p id="curso"></p></div></header>
+<main>
+  <section id="inicio" class="card">
+    <p id="tema" class="tag"></p>
+    <h2>Antes de empezar</h2>
+    <p id="instr"></p>
+    <h3>Al terminar podrás</h3>
+    <ul class="obj" id="objetivos"></ul>
+    <p id="meta"></p>
+    <label class="nom" for="nombre">Tu nombre (opcional; aparecerá en el archivo que descargues)</label>
+    <input type="text" id="nombre" autocomplete="name">
+    <div class="acciones"><button class="btn" id="btnEmpezar">Leer el caso</button></div>
+  </section>
+
+  <section id="caso" class="card oculto">
+    <h2>El caso</h2>
+    <div class="caso" id="casoTexto"></div>
+    <div class="acciones"><button class="btn" id="btnDecidir">Pasar a las decisiones</button></div>
+  </section>
+
+  <section id="decision" class="card oculto">
+    <div class="barra"><span id="contador"></span></div>
+    <div class="progreso" id="prog" role="progressbar" aria-label="Avance de la actividad" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barra"></div></div>
+    <details class="releer"><summary>Releer el caso</summary><div class="caso" id="releer"></div></details>
+    <span class="tag" id="concepto"></span>
+    <h2 id="enunciado"></h2>
+    <details class="releer oculto" id="ayudaDimensiones"><summary>¿Qué significa cada dimensión?</summary><p><b>Contenido:</b> qué cambia.<br><b>Proceso:</b> cómo se implementa.<br><b>Contexto:</b> condiciones de cada área.<br><b>Evaluación:</b> cómo comprobar resultados.</p></details><div id="opciones" role="group" aria-label="Alternativas"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <div class="acciones"><button class="btn" id="btnAccion" disabled>Explorar mi decisión</button></div>
+  </section>
+
+  <section id="reflexion" class="card oculto">
+    <span class="tag">Reflexión final</span>
+    <h2>Para cerrar el caso</h2>
+    <details class="releer" id="repasoAnterior"><summary>Revisar el caso y mis decisiones anteriores</summary><div id="repasoContenido"></div></details><div id="preguntasRef"></div>
+    <div id="criterios" aria-live="polite"></div>
+    <div class="acciones"><button class="btn" id="btnRef">Ver ideas para contrastar</button></div>
+  </section>
+
+  <section id="resultado" class="card oculto">
+    <div class="fin-icono" aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" focusable="false"><circle cx="28" cy="28" r="27" fill="#E6F4EC"/><path d="M16 28.5 L24 36 L40 20" fill="none" stroke="#1E7B4B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <span class="tag">Actividad completada</span>
+    <h2>Has completado la actividad</h2>
+    <p id="mensaje"></p>
+    <div id="cierre"></div>
+    <details class="releer"><summary>Revisar mis decisiones y reflexiones</summary>
+      <div id="revision"></div><div id="respRef"></div>
+    </details>
+    <div class="acciones">
+      <button class="btn sec" id="btnDescargar">Descargar mis respuestas (.txt)</button>
+      <button class="btn sec" id="btnReintentar">Reiniciar actividad</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATOS = {
+  "titulo": "Minicaso: Cuando el cambio llega de todos lados",
+  "curso": "Gestión de las Relaciones en las Organizaciones",
+  "tema": "Fuerzas externas e internas · Tipos de cambio · Contenido, proceso, contexto y evaluación",
+  "instrucciones": "Lee el caso y explora tres decisiones. Las alternativas se clasifican por su pertinencia en este contexto, no como correctas o incorrectas. Al final podrás reflexionar y descargar tus respuestas.",
+  "mezclar": true,
+  "personajes": [
+    {
+      "nombre": "Mariana",
+      "rol": "gerente general recién nombrada"
+    },
+    {
+      "nombre": "Diego",
+      "rol": "jefe de almacén"
+    },
+    {
+      "nombre": "Paola",
+      "rol": "jefa de ventas"
+    }
+  ],
+  "contexto": [
+    "Lácteos del Valle es una distribuidora de lácteos con 120 trabajadores. En pocas semanas coinciden cuatro hechos: un competidor lanzó una aplicación de pedidos con entrega en 24 horas; una nueva norma sanitaria exige cambiar el etiquetado de todos los productos en 90 días; Mariana asumió como gerente general y quiere reorganizar las áreas; y los trabajadores de ventas y almacén piden horarios híbridos tras varios conflictos entre ambas áreas.",
+    "Diego, jefe de almacén, advierte que su equipo ya trabaja al límite. Paola, jefa de ventas, teme que los clientes se pasen a la aplicación del competidor y que los conflictos con almacén empeoren la atención.",
+    "Mariana convoca a su equipo para ordenar la situación antes de decidir."
+  ],
+  "decisiones": [
+    {
+      "concepto": "Fuerzas del cambio",
+      "enunciado": "Mariana debe responder a la norma sanitaria en 90 días, a la nueva aplicación del competidor y a tensiones internas. ¿Cómo comenzaría a ordenar las prioridades?",
+      "pregunta_reflexion": "¿Qué diferencia existe entre una fuerza externa que exige respuesta y una prioridad que la organización decide?",
+      "opciones": [
+        {
+          "texto": "Priorizar el cumplimiento sanitario y abrir un análisis paralelo de la competencia y las tensiones internas.",
+          "nombre": "Prioridad regulatoria",
+          "aporte": "Atiende una obligación con plazo definido sin ignorar otras fuerzas.",
+          "consideracion": "Requiere responsables para que los demás problemas no queden postergados.",
+          "pert": 3
+        },
+        {
+          "texto": "Reunir a representantes de las áreas para comparar urgencias, impactos y capacidades antes de secuenciar acciones.",
+          "nombre": "Diagnóstico compartido",
+          "aporte": "Integra fuerzas internas y externas y amplía la información disponible.",
+          "consideracion": "La deliberación necesita un plazo breve ante la exigencia sanitaria.",
+          "pert": 2
+        },
+        {
+          "texto": "Responder primero a la aplicación del competidor y encargar a operaciones la adecuación sanitaria.",
+          "nombre": "Respuesta competitiva",
+          "aporte": "Atiende la presión del mercado y distribuye responsabilidades.",
+          "consideracion": "Puede subestimar el riesgo regulatorio y sobrecargar operaciones.",
+          "pert": 2
+        },
+        {
+          "texto": "Resolver primero los conflictos entre ventas y almacén para facilitar después las demás transformaciones.",
+          "nombre": "Coordinación interna",
+          "aporte": "Busca condiciones de cooperación para implementar cambios.",
+          "consideracion": "La exigencia externa tiene plazo y no espera a que se resuelvan los acuerdos internos.",
+          "pert": 1
+        }
+      ]
+    },
+    {
+      "concepto": "Tipos de cambio",
+      "enunciado": "La nueva norma exige cambiar el etiquetado en 90 días. Es una exigencia externa, pero su ejecución depende de la organización. ¿Cómo debería organizarse la adaptación?",
+      "pregunta_reflexion": "¿Por qué un cambio provocado externamente puede requerir una implementación cuidadosamente planificada?",
+      "opciones": [
+        {
+          "texto": "Diseñar un calendario de adecuación normativa con responsables y pruebas de etiquetado antes del vencimiento.",
+          "nombre": "Plan de cumplimiento",
+          "aporte": "Convierte una exigencia externa en acciones verificables.",
+          "consideracion": "El calendario debe considerar proveedores y posibles retrasos.",
+          "pert": 3
+        },
+        {
+          "texto": "Revisar primero inventarios y contratos para dimensionar costos antes de definir el cronograma de adaptación.",
+          "nombre": "Diagnóstico operativo",
+          "aporte": "Permite estimar recursos y dificultades reales de la adecuación.",
+          "consideracion": "Un diagnóstico prolongado reduciría el tiempo de ejecución.",
+          "pert": 2
+        },
+        {
+          "texto": "Negociar con proveedores una transición de etiquetas y coordinar con ventas la salida del inventario actual.",
+          "nombre": "Coordinación de cadena",
+          "aporte": "Integra áreas y reduce pérdidas por materiales obsoletos.",
+          "consideracion": "Depende de acuerdos externos y debe respetar el plazo legal.",
+          "pert": 2
+        },
+        {
+          "texto": "Encargar toda la adecuación al jefe de almacén, que conoce el inventario, y revisar el avance cuando se acerque el vencimiento.",
+          "nombre": "Delegar sin plan",
+          "pert": 1,
+          "aporte": "Aprovecha el conocimiento del inventario y asigna un responsable claro.",
+          "consideracion": "Concentra la carga en un área que ya trabaja al límite y deja sin seguimiento la coordinación con ventas y proveedores."
+        }
+      ]
+    },
+    {
+      "concepto": "Dimensiones del cambio",
+      "enunciado": "Mariana quiere avanzar en varios frentes. ¿Cómo organizaría Mariana los cambios considerando qué cambiar, cómo hacerlo, las condiciones de cada área y cómo evaluar los resultados?",
+      "pregunta_reflexion": "¿Qué dimensión del cambio podría quedar desatendida si Mariana solo se concentrara en cumplir plazos?",
+      "opciones": [
+        {
+          "texto": "Concentrar el esfuerzo en cumplir el plazo sanitario y evaluar los resultados cuando termine el proyecto.",
+          "nombre": "Cumplir plazos y evaluar al final",
+          "pert": 1,
+          "aporte": "Concentra recursos en la obligación con plazo legal.",
+          "consideracion": "Pospone el seguimiento y dificulta corregir problemas durante la ejecución."
+        },
+        {
+          "texto": "Acordar con cada área objetivos, responsables, condiciones de trabajo y momentos de revisión conjunta.",
+          "nombre": "Acuerdos por áreas",
+          "aporte": "Reconoce las particularidades del contexto y facilita el seguimiento.",
+          "consideracion": "Puede producir soluciones distintas que necesiten coordinación general.",
+          "pert": 2
+        },
+        {
+          "texto": "Definir acciones por etapas, responsables por área, recursos disponibles y revisiones periódicas de resultados.",
+          "nombre": "Plan integrado por dimensiones",
+          "pert": 3,
+          "aporte": "Relaciona las acciones previstas con su ejecución, las condiciones de cada área y la revisión de resultados.",
+          "consideracion": "Necesita responsables y fechas acordadas para que las revisiones permitan corregir a tiempo."
+        },
+        {
+          "texto": "Iniciar con un piloto de coordinación entre ventas y almacén y ajustar el despliegue según sus resultados.",
+          "nombre": "Piloto interno",
+          "aporte": "Permite observar efectos reales antes de extender prácticas.",
+          "consideracion": "No sustituye la atención inmediata de obligaciones regulatorias.",
+          "pert": 2
+        }
+      ]
+    }
+  ],
+  "reflexion": {
+    "preguntas": [
+      "¿Qué fuerzas del cambio requieren atención prioritaria en Lácteos del Valle y por qué?",
+      "¿Cómo combinarías contenido, proceso, contexto y evaluación en un plan viable?",
+      "¿Qué revisarías si una de las prioridades cambia durante la implementación?"
+    ],
+    "criterios": [
+      "Coinciden fuerzas externas (norma sanitaria, aplicación del competidor) e internas (reorganización, conflictos entre áreas, pedido de horarios híbridos). La norma tiene plazo legal y por eso exige respuesta; las demás fuerzas piden decisiones de prioridad que Mariana debe justificar con criterios como plazo, riesgo, impacto en clientes y capacidad de las áreas.",
+      "Un plan viable define qué cambia (contenido), cómo y en qué orden se implementa (proceso), qué condiciones de cada área lo afectan (contexto) y cómo se revisará (evaluación). Que la exigencia sea externa no implica improvisar: puede planificarse con responsables, hitos y pruebas.",
+      "Si una prioridad cambia, conviene revisar el plan por dimensiones: qué se ajusta en el contenido, qué tareas y plazos se reordenan, qué efectos aparecen en cada área y qué indicadores seguir, sin dejar sin responsable la obligación con plazo legal."
+    ]
+  },
+  "cierre": "Gestionar cambios simultáneos requiere distinguir fuerzas, ordenar prioridades y revisar consecuencias.",
+  "objetivos": [
+    "Distinguir fuerzas externas e internas del cambio y priorizarlas con criterios.",
+    "Reconocer que un cambio impulsado desde fuera requiere planificación interna.",
+    "Aplicar las dimensiones de contenido, proceso, contexto y evaluación a un plan de cambio."
+  ],
+  "tiempo": "12 a 15 minutos",
+  "mensaje": "Has explorado distintas decisiones y sus alternativas. Lo importante es comprender el contexto, reconocer límites y reconsiderar perspectivas."
+};
+
+const $ = id => document.getElementById(id);
+const esc = t => { const d = document.createElement('div'); d.textContent = (t == null ? '' : String(t)); return d.innerHTML; };
+const mezclar = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const SECCIONES = ['inicio','caso','decision','reflexion','resultado'];
+const PERT = {3:'Muy pertinente', 2:'Parcialmente pertinente', 1:'Poco pertinente'};
+const puntos = n => PERT[n] || 'Pertinencia por revisar';
+const preg = (DATOS.reflexion && DATOS.reflexion.preguntas) || [];
+const crit = (DATOS.reflexion && DATOS.reflexion.criterios) || [];
+const KEY = 'minicaso02_borrador';
+const leer = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch(e){ return null; } };
+const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const foco = el => { el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); };
+
+let decs, idx, elegidas, comprobada, seleccion, respuestasRef, refInicial, criteriosVistos, borrador = leer();
+
+function guardar(){
+  try { sessionStorage.setItem(KEY, JSON.stringify({r: respuestasRef || (borrador && borrador.r) || [], n: $('nombre').value, choices: (elegidas || []).map(o => o ? o.texto : null)})); } catch(e){}
+}
+
+function ver(id){
+  SECCIONES.forEach(s => $(s).classList.toggle('oculto', s !== id));
+  window.scrollTo(0,0);
+  const h = $(id).querySelector('h2'); if (h) foco(h);
+}
+
+function pintarCaso(){
+  const pers = (DATOS.personajes || []).map(p =>
+    '<span class="chip"><b>' + esc(p.nombre) + '</b>' + (p.rol ? ' · ' + esc(p.rol) : '') + '</span>').join('');
+  return (pers ? '<div class="chips">' + pers + '</div>' : '') +
+    DATOS.contexto.map(p => '<p>' + esc(p) + '</p>').join('');
+}
+
+function iniciar(){
+  decs = DATOS.decisiones.map(d => Object.assign({}, d, {opciones: DATOS.mezclar === false ? d.opciones.slice() : mezclar(d.opciones)}));
+  elegidas = new Array(decs.length).fill(null);
+  respuestasRef = preg.map((_,i) => (borrador && borrador.r && borrador.r[i]) || '');
+  refInicial = null; criteriosVistos = false; idx = 0;
+  $('casoTexto').innerHTML = pintarCaso();
+  $('releer').innerHTML = pintarCaso();
+  ver('caso');
+}
+
+function empezarDecisiones(){ idx = elegidas.findIndex(o => !o); if(idx < 0){ mostrarReflexion(); return; } mostrarDecision(); ver('decision'); }
+
+function mostrarDecision(){
+  const d = decs[idx];
+  comprobada = false; seleccion = null;
+  document.querySelector('#decision details.releer').open = false;
+  $('contador').textContent = 'Decisión ' + (idx+1) + ' de ' + decs.length;
+  const pct = Math.round(idx / decs.length * 100);
+  $('barra').style.width = pct + '%'; $('prog').setAttribute('aria-valuenow', pct);
+  $('concepto').textContent = d.concepto || '';
+  $('concepto').classList.toggle('oculto', !d.concepto);
+  $('enunciado').textContent = d.enunciado;
+  $('feedback').innerHTML = '';
+  const cont = $('opciones'); cont.innerHTML = '';
+  d.opciones.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'op'; b.textContent = o.texto; b.setAttribute('aria-pressed','false');
+    b.onclick = () => { if (comprobada) return; seleccion = i;
+      [...cont.children].forEach((c,k) => { c.classList.toggle('sel', k === i); c.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      $('btnAccion').disabled = false; };
+    cont.appendChild(b);
+  });
+  $('btnAccion').textContent = 'Explorar mi decisión';
+  $('btnAccion').disabled = true;
+  window.scrollTo(0,0); foco($('enunciado'));
+}
+
+const detalle = (o, propia) => '<div class="fb' + (propia ? ' propia' : '') + '"><b>' + (propia ? 'Tu decisión: ' : '') + esc(o.nombre) + '</b>' +
+  '<i>' + puntos(o.pert) + '</i>' + (propia ? '' : '<p>' + esc(o.texto) + '</p>') +
+  '<p><b>Lo que aporta:</b> ' + esc(o.aporte) + '</p><p><b>Lo que conviene considerar:</b> ' + esc(o.consideracion) + '</p></div>';
+
+function accionDecision(){
+  const d = decs[idx];
+  if (!comprobada){
+    comprobada = true;
+    const o = d.opciones[seleccion];
+    elegidas[idx] = o;
+    [...$('opciones').children].forEach((c,i) => {
+      c.disabled = true; c.classList.remove('sel');
+      if (i === seleccion) c.classList.add('elegida');
+    });
+    $('feedback').innerHTML = detalle(o, true) +
+      '<p class="otros">Las otras alternativas</p>' + d.opciones.filter(x => x !== o).map(x => detalle(x, false)).join('') +
+      '<div class="crit"><b>Para reflexionar:</b> ' + esc(d.pregunta_reflexion) + '</div>';
+    $('btnAccion').textContent = idx < decs.length - 1 ? 'Siguiente decisión' : (preg.length ? 'Ir a la reflexión' : 'Ver resultado');
+    $('feedback').scrollIntoView({behavior: reducido() ? 'auto' : 'smooth', block: 'start'});
+  } else if (idx < decs.length - 1){
+    idx++; mostrarDecision();
+  } else if (preg.length){
+    mostrarReflexion();
+  } else { terminar(); }
+}
+
+function mostrarReflexion(){
+  $('repasoAnterior').open = false;
+  $('repasoContenido').innerHTML = '<h3>Contexto del caso</h3>' + pintarCaso() + '<h3>Decisiones tomadas</h3>' + decs.map((d,i) => '<div class="rev"><b>Decisión '+(i+1)+'</b><p>'+esc(d.enunciado)+'</p><p><b>Mi elección:</b> '+esc(elegidas[i] ? elegidas[i].texto : 'Sin elección')+'</p></div>').join('');
+  ver('reflexion');
+  $('preguntasRef').innerHTML = preg.map((q,i) =>
+    '<label for="ref'+i+'" style="display:block;font-weight:600;margin:18px 0 8px">'+(i+1)+'. '+esc(q)+'</label>'+
+    '<textarea id="ref'+i+'" placeholder="Escribe tu reflexión (opcional)"></textarea>').join('');
+  preg.forEach((_,i) => { const t = $('ref'+i); t.value = respuestasRef[i] || ''; t.oninput = () => { respuestasRef[i] = t.value; guardar(); }; });
+  $('criterios').innerHTML = ''; criteriosVistos = false;
+  $('btnRef').textContent = 'Ver ideas para contrastar';
+}
+
+function accionReflexion(){
+  respuestasRef = preg.map((_,i) => $('ref'+i).value.trim());
+  guardar();
+  if (!criteriosVistos){
+    criteriosVistos = true;
+    refInicial = respuestasRef.slice();
+    $('criterios').innerHTML = '<div class="crit"><b>Ideas para contrastar con tu reflexión</b><ul class="sl">' +
+      crit.map((c,i) => '<li><b>Pregunta ' + (i+1) + '.</b> ' + esc(c) + '</li>').join('') + '</ul>' +
+      '<p>Puedes ajustar tu reflexión en los cuadros de arriba antes de finalizar; se guardarán ambas versiones.</p></div>';
+    $('btnRef').textContent = 'Finalizar actividad';
+    $('criterios').scrollIntoView({behavior: reducido() ? 'auto' : 'smooth', block: 'start'});
+  } else terminar();
+}
+
+function terminar(){
+  ver('resultado');
+  $('mensaje').textContent = DATOS.mensaje || '';
+  $('cierre').innerHTML = '<div class="cierre"><b>Tu aprendizaje</b><p>' + esc(DATOS.cierre) + '</p></div>';
+  $('revision').innerHTML = '<h3>Tus decisiones</h3>' + decs.map((d,i) =>
+    '<div class="rev"><span class="etq">Decisión ' + (i+1) + (d.concepto ? ' · ' + esc(d.concepto) : '') + '</span>' +
+    '<p>' + esc(d.enunciado) + '</p><p><b>' + esc(elegidas[i].nombre) + '</b>: ' + esc(elegidas[i].texto) + '</p>' +
+    '<p><i>' + puntos(elegidas[i].pert) + '</i></p></div>').join('');
+  const ini = refInicial || respuestasRef;
+  $('respRef').innerHTML = preg.length ? '<h3>Tus reflexiones</h3>' + preg.map((q,i) => {
+    const h = s => esc(s || '(Sin respuesta)').replace(/\n/g,'<br>');
+    return '<div class="rev"><b>' + esc(q) + '</b><p><span class="etq">Reflexión inicial</span><br>' + h(ini[i]) + '</p>' +
+      (respuestasRef[i] !== ini[i] ? '<p><span class="etq">Reflexión ajustada</span><br>' + h(respuestasRef[i]) + '</p>' : '') + '</div>';
+  }).join('') : '';
+}
+
+function descargar(){
+  const nom = $('nombre').value.trim();
+  const L = [DATOS.titulo, DATOS.curso || '', 'Fecha: ' + new Date().toLocaleString('es-PE'), 'Nombre: ' + (nom || '(no indicado)'), '', 'EL CASO', ...DATOS.contexto];
+  decs.forEach((d,i) => L.push('', 'DECISIÓN '+(i+1)+': '+d.enunciado,
+    'Mi elección: '+elegidas[i].texto, 'Pertinencia: '+PERT[elegidas[i].pert],
+    'Lo que aporta: '+elegidas[i].aporte, 'Lo que conviene considerar: '+elegidas[i].consideracion));
+  const ini = refInicial || respuestasRef;
+  preg.forEach((q,i) => {
+    L.push('', 'REFLEXIÓN '+(i+1)+': '+q, 'Reflexión inicial: '+(ini[i] || '(Sin respuesta)'));
+    if (respuestasRef[i] !== ini[i]) L.push('Reflexión ajustada: '+(respuestasRef[i] || '(Sin respuesta)'));
+  });
+  if (crit.length) L.push('', 'IDEAS PARA CONTRASTAR', ...crit.map((c,i) => (i+1)+'. '+c));
+  const url = URL.createObjectURL(new Blob([L.join('\n')], {type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a'); a.href=url; a.download='minicaso_02_reflexiones.txt';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+document.title = DATOS.titulo;
+$('titulo').textContent = DATOS.titulo;
+$('curso').textContent = DATOS.curso || '';
+$('tema').textContent = DATOS.tema || '';
+$('tema').classList.toggle('oculto', !DATOS.tema);
+$('instr').textContent = DATOS.instrucciones || '';
+$('objetivos').innerHTML = (DATOS.objetivos || []).map(o => '<li>' + esc(o) + '</li>').join('');
+$('meta').textContent = DATOS.decisiones.length + ' decisiones' + (preg.length ? ' + reflexión final' : '') + (DATOS.tiempo ? ' · unos ' + DATOS.tiempo : '');
+if (borrador && borrador.n) $('nombre').value = borrador.n;
+$('nombre').oninput = guardar;
+$('btnEmpezar').onclick = iniciar;
+$('btnDecidir').onclick = empezarDecisiones;
+$('btnAccion').onclick = accionDecision;
+$('btnRef').onclick = accionReflexion;
+$('btnDescargar').onclick = descargar;
+$('btnReintentar').onclick = () => { if(confirm('¿Reiniciar la actividad? Se perderán tus respuestas.')){ borrador = null; try { sessionStorage.removeItem(KEY); } catch(e){} iniciar(); } };
+</script>
+</body>
+</html>
